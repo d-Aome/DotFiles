@@ -48,7 +48,7 @@ M.opts = {
     },
     auto_install = true,
     highlight = {
-        enable = false,
+        enable = true,
         use_languagetree = true,
     },
     indent = { enable = true },

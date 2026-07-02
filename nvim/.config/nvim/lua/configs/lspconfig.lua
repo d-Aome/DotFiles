@@ -37,7 +37,6 @@ lspconfig.servers = {
     'ts_ls',
     'clangd',
     'vue_ls',
-    'rust_analyzer',
     'asm_lsp',
     'jedi_language_server',
     'racket_langserver',
@@ -186,7 +185,6 @@ vim.lsp.config('neocmake', {
         format = { enable = true },
         lint = { enable = true },
         scan_cmake_in_package = true,
-        semantic_token = true,
     },
 })
 

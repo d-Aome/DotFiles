@@ -2,6 +2,8 @@ local o = vim.o
 local g = vim.g
 local opt = vim.opt
 
+opt.foldmethod = 'manual'
+opt.foldenable = false
 -- Set to true if you have a Nerd Font installed and selected in the terminal
 g.have_nerd_font = true
 o.laststatus = 3
@@ -82,6 +84,7 @@ opt.conceallevel = 2
 
 vim.diagnostic.config {
     virtual_text = false, -- Turn off the default ghost text
+    update_in_insert = false,
 }
 local is_windows = vim.fn.has 'win32' ~= 0
 local sep = is_windows and '\\' or '/'

@@ -6,7 +6,7 @@ return {
     appearance = { nerd_font_variant = 'normal' },
     completion = {
         keyword = {
-            range = 'full',
+            range = 'prefix',
         },
         list = { selection = { preselect = true, auto_insert = false } },
         documentation = {
@@ -104,7 +104,7 @@ return {
         default = { 'lsp', 'path', 'snippets', 'lazydev' },
         providers = {
             snippets = {
-                min_keyword_length = 2,
+                min_keyword_length = 1,
                 score_offset = 2,
             },
             lsp = {
@@ -116,6 +116,7 @@ return {
                 score_offset = 2,
             },
             buffer = {
+                enabled = false,
                 min_keyword_length = 7,
             },
             lazydev = { module = 'lazydev.integrations.blink', score_offset = 5 },

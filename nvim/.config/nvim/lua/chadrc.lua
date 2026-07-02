@@ -73,8 +73,7 @@ M.ui = {
                 end
             end,
         },
-        theme = 'vscode_colored',
-
+        theme = 'vscode',
         order = {
             'mode',
             'file',
