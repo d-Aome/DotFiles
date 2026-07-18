@@ -29,11 +29,6 @@ M.base46 = {
         BlinkCmpMenuBorder = {
             bg = 'black',
         },
-
-        BlinkCmpDoc = { bg = '#1e222a' },
-        BlinkCmpDocBorder = { fg = '#56b6c2', bg = '#1e222a' },
-        BlinkCmpSignatureHelp = { bg = 'black' },
-        BlinkCmpSignatureHelpBorder = { fg = '#56b6c2', bg = 'black' },
     },
 }
 
@@ -73,7 +68,7 @@ M.ui = {
                 end
             end,
         },
-        theme = 'vscode',
+        theme = 'vscode_colored',
         order = {
             'mode',
             'file',

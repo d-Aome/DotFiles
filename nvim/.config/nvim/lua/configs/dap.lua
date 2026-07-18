@@ -6,7 +6,6 @@ local M = {}
 M.core = function()
     local dap = require 'dap'
     local dap_view = require 'dap-view'
-
     -- Mason Setup
     require('mason-nvim-dap').setup {
         automatic_installation = true,
@@ -21,7 +20,21 @@ M.core = function()
 
     -- DAP View Setup
     dap_view.setup {
+        windows = {
+            size = 0.25,
+            position = 'below',
+            terminal = {
+                size = 0.5,
+                position = 'right',
+                hide = {},
+            },
+        },
         auto_toggle = true,
+        winbar = {
+            controls = {
+                enabled = true,
+            },
+        },
     }
 
     -- C++ / C / RUST
@@ -40,7 +53,7 @@ M.core = function()
             type = 'codelldb',
             request = 'launch',
             program = function()
-                return vim.fn.input('Path to executable: ', vim.fn.getcwd() .. '/', 'file')
+                return vim.fn.input('Path to executable: ', vim.fn.getcwd() .. '/target/debug', 'file')
             end,
             cwd = '${workspaceFolder}',
             stopOnEntry = false,

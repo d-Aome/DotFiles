@@ -10,16 +10,26 @@ M.setup = function()
     local liblldb_path = extension_path .. 'lldb/lib/liblldb.so'
 
     local cfg = require 'rustaceanvim.config'
-
-    return {
+    local neotest = require 'rustaceanvim.neotest'
+    ---@type rustaceanvim.Opts
+    local config = {
+        ---@type rustaceanvim.tools.Opts
+        tools = {
+            executor = 'termopen',
+            test_executor = 'termopen',
+        },
+        ---@type rustaceanvim.dap.Opts
         dap = {
             adapter = cfg.get_codelldb_adapter(codelldb_path, liblldb_path),
         },
+        ---@type rustaceanvim.lsp.ClientOpts
         server = {
+            ---@type rustaceanvim.LoadRASettingsOpts
             default_settings = {
                 ['rust-analyzer'] = {
                     check = {
                         command = 'clippy',
+                        allTargets = false,
                     },
                     checkOnSave = {
                         command = 'clippy',
@@ -34,6 +44,7 @@ M.setup = function()
             end,
         },
     }
+    return config
 end
 
 return M

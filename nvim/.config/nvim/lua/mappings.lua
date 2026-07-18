@@ -19,6 +19,7 @@ wk.add {
 -- ========================================================================== --
 --                             CORE KEYBINDINGS                               --
 -- ========================================================================== --
+map('t', '<ESC>', '<C-\\><C-n>')
 map('n', '<leader>ch', '<cmd>NvCheatsheet<CR>', { desc = 'toggle nvcheatsheet' })
 map('c', '<ESC>', '<C-c>')
 -- -- File & Window Management --
@@ -29,6 +30,7 @@ map('n', 'Q', '<nop>', { desc = 'Disable Ex Mode' })
 -- -- Navigation between Buffer's --
 map('n', '<leader>nb', '<cmd>bn<CR>', { desc = 'Go to [N]ext [B]uffer' })
 map('n', '<leader>pb', '<cmd>bp<CR>', { desc = 'Go to [P]revious [B]uffer' })
+
 -- In init.lua
 map('n', '\'', '`', { desc = 'Jump to exact mark position' })
 -- -- Navigation & Centering --
@@ -42,7 +44,7 @@ map('n', 'J', 'mzJ`z', { desc = 'Join lines (keep cursor)' })
 map('n', '<leader>o', 'o<ESC>', { desc = 'Insert line below' })
 map('n', '<leader>O', 'O<ESC>', { desc = 'Insert line above' })
 
--- -- Visual Mode Moves (The Primeagen mappings) --
+-- -- Visual Mode Moves (The Primeagen mappinngs) --
 map('v', '<C-j>', ':m \'>+1<CR>gv=gv', { desc = 'Move Line Down' })
 map('v', '<C-k>', ':m \'<-2<CR>gv=gv', { desc = 'Move Line Up' })
 map('v', '<', '<gv', { desc = 'Indent Left' })
@@ -74,32 +76,18 @@ map({ 'n', 'x' }, '<leader>fm', function()
     require('conform').format { lsp_fallback = true }
 end, { desc = 'Format Buffer' })
 
--- Documentation (Neogen)
-map('n', '<leader>cg', function()
-    require('neogen').generate()
-end, { desc = 'Generate Docs (Neogen)' })
-
 map('n', 'K', function()
-    -- 1. Try to load the plugin safely
-    local has_plugin, pretty_hover = pcall(require, 'pretty_hover')
-
-    if vim.fn.expand '%:t' == 'Cargo.toml' and require('crates').popup_available() then
-        -- 1. Priority: Cargo.toml popups
+    -- Check if we are in a Cargo.toml file
+    if vim.fn.expand '%:t' == 'Cargo.toml' then
         require('crates').show_popup()
-    elseif has_plugin then
-        -- 2. Try the Pretty Hover plugin
-        local success, err = pcall(pretty_hover.hover)
-
-        if not success then
-            -- 3. Fallback if the plugin exists but crashes
-            vim.notify('Pretty Hover failed: ' .. tostring(err), vim.log.levels.WARN)
-            vim.lsp.buf.hover()
-        end
     else
-        -- 4. Default: Standard LSP hover
-        vim.lsp.buf.hover()
+        vim.cmd 'Lspsaga hover_doc'
     end
-end, { desc = 'Hover (Smart Fallback)' })
+end, { desc = 'Hover doc (Lspsaga / crates.nvim)' })
+
+vim.keymap.set('n', 'gK', function()
+    require('hover').enter()
+end, { desc = 'hover.nvim (enter)' })
 
 -- Todo comments
 vim.keymap.set('n', ']t', function()
@@ -149,7 +137,7 @@ end, { desc = 'WhichKey Lookup' })
 -- Overseer --
 
 map('n', '<leader>to', '<cmd>OverseerToggle <CR>', { desc = 'Toggle Overseer Output Buffer' })
-
+map('n', '<leader>cd', '<cmd>Codedocs<CR>', { desc = 'Insert annotation' })
 -- Refactoring
 
 -- map('x', '<leader>re', ':Refactor extract ')
@@ -167,3 +155,24 @@ map('n', '<leader>to', '<cmd>OverseerToggle <CR>', { desc = 'Toggle Overseer Out
 -- ========================================================================== --
 --                                 DiffView                                   --
 -- ========================================================================== --
+
+-- ========================================================================== --
+--                                 HARPOON                                    --
+-- ========================================================================== --
+local harpoon = require 'harpoon'
+harpoon:setup { settings = { save_on_toggle = true, sync_on_ui_close = true } }
+
+-- Actions
+map('n', '<leader>a', function()
+    harpoon:list():add()
+end, { desc = 'Harpoon: Add File' })
+map('n', '<leader>he', function()
+    harpoon.ui:toggle_quick_menu(harpoon:list())
+end, { desc = 'Harpoon: Menu' })
+
+-- Navigation (1-9)
+for i = 1, 9 do
+    map('n', '<leader>' .. i, function()
+        harpoon:list():select(i)
+    end, { desc = 'Harpoon: Go to ' .. i })
+end

@@ -17,6 +17,6 @@ require('crates').setup {
         actions = true,
         name = 'crate.nvim',
         completion = true,
-        hover = false,
+        hover = true,
     },
 }

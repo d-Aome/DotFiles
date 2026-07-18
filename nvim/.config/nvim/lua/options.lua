@@ -81,11 +81,6 @@ opt.softtabstop = 4
 opt.expandtab = true
 
 opt.conceallevel = 2
-
-vim.diagnostic.config {
-    virtual_text = false, -- Turn off the default ghost text
-    update_in_insert = false,
-}
 local is_windows = vim.fn.has 'win32' ~= 0
 local sep = is_windows and '\\' or '/'
 local delim = is_windows and ';' or ':'

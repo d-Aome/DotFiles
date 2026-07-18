@@ -1,27 +1,27 @@
+local nvchad_menu = require('nvchad.blink').menu
+
+-- 2. Force the padding to be a valid number
+if nvchad_menu.draw and nvchad_menu.draw.padding then
+    nvchad_menu.draw.padding = 1
+end
+
 return {
     -- Your custom nvim-cmp style mappings
     snippets = {
         preset = 'luasnip',
     },
-    appearance = { nerd_font_variant = 'normal' },
+    appearance = { nerd_font_variant = 'mono' },
+
     completion = {
         keyword = {
             range = 'prefix',
         },
         list = { selection = { preselect = true, auto_insert = false } },
         documentation = {
-            draw = function(opts)
-                if opts.item and opts.item.documentation and opts.item.documentation.value then
-                    local out = require('pretty_hover.parser').parse(opts.item.documentation.value)
-                    opts.item.documentation.value = out:string()
-                end
-
-                opts.default_implementation(opts)
-            end,
             auto_show = true,
             auto_show_delay_ms = 200,
             window = {
-                border = 'single',
+                border = 'double',
                 max_width = 80,
             },
         },
@@ -29,7 +29,7 @@ return {
         accept = {
             auto_brackets = { enabled = true },
         },
-        menu = require('nvchad.blink').menu,
+        menu = nvchad_menu,
     },
     fuzzy = {
         frecency = {
@@ -81,9 +81,6 @@ return {
                     auto_insert = false,
                 },
             },
-            ghost_text = {
-                enabled = true,
-            },
             menu = { auto_show = true },
         },
         sources = function()
@@ -93,8 +90,8 @@ return {
                 return { 'buffer' }
             end
             -- Commands
-            if type == ':' then
-                return { 'cmdline' }
+            if type == ':' or type == '@' then
+                return { 'cmdline', 'buffer' }
             end
             return {}
         end,
@@ -104,7 +101,7 @@ return {
         default = { 'lsp', 'path', 'snippets', 'lazydev' },
         providers = {
             snippets = {
-                min_keyword_length = 1,
+                min_keyword_length = 2,
                 score_offset = 2,
             },
             lsp = {

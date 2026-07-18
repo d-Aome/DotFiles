@@ -20,13 +20,6 @@ M.keys = {
         desc = 'Find All (Hidden/Ignored)',
     },
     {
-        '<leader>f.',
-        function()
-            require('telescope.builtin').oldfiles()
-        end,
-        desc = 'Find Recent Files',
-    },
-    {
         '<leader><leader>',
         function()
             require('telescope.builtin').buffers()
@@ -141,6 +134,20 @@ M.keys = {
             }
         end,
         desc = 'Find directory and open in Oil',
+    },
+    {
+        '<leader>f.',
+        function()
+            require('telescope').extensions.frecency.frecency {}
+        end,
+    },
+    {
+        '<leader>fc',
+        function()
+            require('telescope').extensions.frecency.frecency {
+                workspace = 'CWD',
+            }
+        end,
     },
 }
 

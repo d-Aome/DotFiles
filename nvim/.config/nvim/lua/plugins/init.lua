@@ -1,8 +1,7 @@
 return {
-    { 'wakatime/vim-wakatime',         event = 'VeryLazy' },
     -- ========================================================================== --
-    --                              LSP CONFIGURATION                             --ini
-    --          Servers: clangd, rust_analyzer, ts_ls, lua_ls & Mason Setup       --
+    --                              LSP & LANGUAGES                               --
+    --          Servers, Autocompletion, and Language-Specific Plugins            --
     -- ========================================================================== --
     {
         'neovim/nvim-lspconfig',
@@ -25,24 +24,11 @@ return {
         ft = 'lua', -- only load on lua files
         opts = {
             library = {
-                -- See the configuration section for more details
-                -- Load luvit types when the `vim.uv` word is found
                 { path = '${3rd}/luv/library', words = { 'vim%.uv' } },
             },
         },
     },
-    --
     { import = 'nvchad.blink.lazyspec' },
-    {
-        'nvimdev/lspsaga.nvim',
-        config = function()
-            require('lspsaga').setup {}
-        end,
-        dependencies = {
-            'nvim-treesitter/nvim-treesitter',
-            'nvim-tree/nvim-web-devicons',
-        },
-    },
     {
         'saghen/blink.compat',
         version = '2.*',
@@ -51,14 +37,31 @@ return {
         opts = {},
     },
     {
-        'Saghen/blink.cmp',
-        dependencies = { { 'Fildo7525/pretty_hover', opts = require 'configs.pretty-hover' } },
+        'saghen/blink.cmp',
+        dependencies = { 'saghen/blink.lib' },
         opts = require 'configs.blink',
+        build = function()
+            ---@diagnostic disable-next-line: undefined-field
+            require('blink.cmp').build():pwait()
+        end,
     },
-    { 'nvim-tree/nvim-tree.lua', enabled = false },
+    {
+        'nvimdev/lspsaga.nvim',
+        lazy = false,
+        keys = {
+            { '<leader>lf', '<cmd>Lspsaga finder<CR>', desc = 'LSPsaga finder' },
+        },
+        config = function()
+            require('lspsaga').setup {}
+        end,
+        dependencies = {
+            'nvim-treesitter/nvim-treesitter', -- optional
+            'nvim-tree/nvim-web-devicons', -- optional
+        },
+    },
     {
         'mrcjkb/rustaceanvim',
-        lazy = false, -- Keep this false!
+        lazy = false,
         keys = {
             { '<leader>ec', '<cmd>RustLsp explainError cycle<CR>', desc = ' Explain Error (Cycle)' },
         },
@@ -79,15 +82,22 @@ return {
             require 'configs.crates'
         end,
     },
+    {
+        'nvim-java/nvim-java',
+        ft = 'java',
+        config = function()
+            require('java').setup()
+            vim.lsp.enable 'jdtls'
+        end,
+    },
 
     -- ========================================================================== --
-    --                                 TREESITTER                                 --
+    --                                TREESITTER                                  --
     --             Syntax Highlighting, Indentation & Language Parsers            --
     -- ========================================================================== --
     {
         'nvim-treesitter/nvim-treesitter',
         dependencies = {
-            'HiPhish/rainbow-delimiters.nvim',
             { 'nvim-treesitter/nvim-treesitter-textobjects', branch = 'main', lazy = true },
         },
         branch = 'main',
@@ -98,17 +108,10 @@ return {
         config = require('configs.treesitter').setup,
     },
     {
-        'HiPhish/rainbow-delimiters.nvim',
-        event = 'BufReadPost',
-        config = function()
-            require 'configs.rainbow'
-        end,
-    },
-    {
         'MeanderingProgrammer/render-markdown.nvim',
         lazy = true,
         ft = { 'markdown', 'codecompanion', 'Avante' },
-        dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' }, -- if you use the mini.nvim suite
+        dependencies = { 'nvim-treesitter/nvim-treesitter', 'nvim-tree/nvim-web-devicons' },
         ---@module 'render-markdown'
         ---@type render.md.UserConfig
         opts = {
@@ -125,119 +128,133 @@ return {
             },
         },
     },
+
     -- ========================================================================== --
-    --                                  NONE-LS                                   --
+    --                           FORMATTING & LINTING                             --
     --                   LSP Bridge, Formatting & Code Actions                    --
     -- ========================================================================== --
     {
-        'nvimtools/none-ls.nvim',
-        event = { 'BufReadPre', 'BufNewFile' },
-        dependencies = {
-            'nvim-lua/plenary.nvim',
-            'jay-babu/mason-null-ls.nvim',
-        },
-        config = function()
-            require('configs.none-ls').core()
-            vim.diagnostic.config { virtual_text = false }
-
-            -- Native Neovim autocommands to trigger the built-in formatters lazily!
-            -- These don't require external plugins, so we map them directly here.
-            vim.api.nvim_create_autocmd('FileType', {
-                pattern = { 'python' },
-                callback = function()
-                    require('configs.none-ls').python()
-                end,
-            })
-            vim.api.nvim_create_autocmd('FileType', {
-                pattern = { 'c', 'cpp' },
-                callback = function()
-                    require('configs.none-ls').cpp()
-                end,
-            })
-            vim.api.nvim_create_autocmd('FileType', {
-                pattern = { 'go' },
-                callback = function()
-                    require('configs.none-ls').go()
-                end,
-            })
-        end,
-    },
-
-    -- 2. Lua Linters (Loads ONLY on .lua files)
-    {
-        'gbprod/none-ls-luacheck.nvim',
-        ft = 'lua',
-        dependencies = 'nvimtools/none-ls.nvim',
-        config = function()
-            require('configs.none-ls').lua()
-        end,
-    },
-
-    -- 3. Shell Linters (Loads ONLY on .sh files)
-    {
-        'gbprod/none-ls-shellcheck.nvim',
-        ft = 'sh',
-        dependencies = 'nvimtools/none-ls.nvim',
-        config = function()
-            require('configs.none-ls').sh()
-        end,
-    },
-
-    -- 4. Web Linters (Loads ONLY on JS/TS/Web files)
-    {
-        'nvimtools/none-ls-extras.nvim',
-        ft = { 'javascript', 'javascriptreact', 'typescript', 'typescriptreact', 'vue', 'json', 'css', 'html' },
-        dependencies = 'nvimtools/none-ls.nvim',
-        config = function()
-            require('configs.none-ls').web()
-        end,
-    },
-    -- ========================================================================== --
-    --                                  UTILITIES                                 --
-    --                     Workflow Enhancements & Helper Tools                   --
-    -- ========================================================================== --
-    {
-        'folke/which-key.nvim',
+        'zapling/mason-conform.nvim',
         event = 'VeryLazy',
-        keys = { '<leader>', '<c-w>', '"', '\'', '`', 'c', 'v', 'g' },
-        cmd = 'WhichKey',
-        opts = function()
-            dofile(vim.g.base46_cache .. 'whichkey')
-            return {}
+        dependencies = { 'conform.nvim' },
+        config = function()
+            require 'configs.mason-conform'
         end,
     },
     {
-        'Civitasv/cmake-tools.nvim',
-        ft = { 'c', 'cpp', 'objc', 'objcpp', 'cmake' },
+        'stevearc/conform.nvim',
+        events = 'BufWritePre',
+        opts = {},
+        config = function()
+            require 'configs.conform'
+        end,
+    },
+    {
+        'rshkarin/mason-nvim-lint',
+        event = 'VeryLazy',
+        dependencies = { 'nvim-lint' },
+        config = function()
+            require 'configs.mason-lint'
+        end,
+    },
+    {
+        'mfussenegger/nvim-lint',
+        opts = {},
+        config = function()
+            require 'configs.lint'
+        end,
+    },
+
+    -- ========================================================================== --
+    --                           DEBUGGING & TESTING                              --
+    --                          DAP Engines and Neotest                           --
+    -- ========================================================================== --
+    {
+        'mfussenegger/nvim-dap',
+        event = 'VeryLazy',
+        keys = require('configs.dap').keys,
         dependencies = {
-            'nvim-lua/plenary.nvim',
-            'stevearc/overseer.nvim',
+            'igorlfs/nvim-dap-view',
+            'williamboman/mason.nvim',
+            'jay-babu/mason-nvim-dap.nvim',
         },
         config = function()
-            local cmake_config = require 'configs.cmake-tools'
-            require('cmake-tools').setup(cmake_config.get_opts())
+            require('configs.dap').core()
         end,
     },
     {
-        'nvim-java/nvim-java',
-        ft = 'java',
+        'mfussenegger/nvim-dap-python',
+        ft = 'python',
+        dependencies = 'mfussenegger/nvim-dap',
         config = function()
-            require('java').setup()
-            vim.lsp.enable 'jdtls'
+            require('configs.dap').python()
         end,
     },
-    -- {
-    --     'ThePrimeagen/refactoring.nvim',
-    --     dependencies = {
-    --         'nvim-lua/plenary.nvim',
-    --         'nvim-treesitter/nvim-treesitter',
-    --     },
-    --     lazy = false,
-    --     opts = {},
-    --     config = function()
-    --         require('refactoring').setup()
-    --     end,
-    -- },
+    {
+        'leoluz/nvim-dap-go',
+        ft = 'go',
+        dependencies = 'mfussenegger/nvim-dap',
+        config = function()
+            require('configs.dap').go()
+        end,
+    },
+    {
+        'mxsdev/nvim-dap-vscode-js',
+        ft = { 'typescript', 'javascript', 'typescriptreact', 'javascriptreact' },
+        dependencies = { 'mfussenegger/nvim-dap' },
+        config = function()
+            require('configs.dap').javascript()
+        end,
+    },
+    {
+        'nvim-neotest/neotest',
+        dependencies = {
+            'nvim-neotest/nvim-nio',
+            'antoinemadec/FixCursorHold.nvim',
+            'nvim-neotest/neotest-jest',
+            'nvim-neotest/neotest-python',
+            {
+                'fredrikaverpil/neotest-golang', -- Installation
+                version = '*',
+                dependencies = {
+                    'leoluz/nvim-dap-go',
+                },
+            },
+        },
+        config = function()
+            require('neotest').setup {
+                adapters = {
+                    require 'rustaceanvim.neotest',
+                    require 'neotest-ptyhon',
+                    require 'neotest-golang',
+                    require 'neotest-jest' {
+                        jetCommand = 'npm test --',
+                        jestArguments = function(defaultArgs, _)
+                            return defaultArgs
+                        end,
+                        jestConfigFile = 'custom.jest.config.ts',
+                        env = { CI = true },
+                        cwd = function(_)
+                            return vim.fn.getcwd()
+                        end,
+                        isTestFile = require('neotest-jest.jest-util').defaultIsTestFile,
+                    },
+                },
+            }
+        end,
+    },
+
+    -- ========================================================================== --
+    --                           NAVIGATION & SEARCH                              --
+    --                 Telescope, File Explorers, Harpoon & Marks                 --
+    -- ========================================================================== --
+    {
+        'nvim-telescope/telescope-frecency.nvim',
+        version = '*',
+        config = function()
+            require('telescope').load_extension 'frecency'
+        end,
+    },
     {
         'nvim-telescope/telescope.nvim',
         event = 'VeryLazy',
@@ -252,33 +269,79 @@ return {
         end,
         config = function(_, opts)
             local telescope = require 'telescope'
-
-            -- 1. Apply the options from your configs/telescope.lua file
             telescope.setup(opts)
-
-            -- 2. Load the compiled fzf extension
             telescope.load_extension 'fzf'
 
-            -- (Optional) If you want to ensure your other extensions load too:
             for _, ext in ipairs(opts.extensions_list or {}) do
                 telescope.load_extension(ext)
             end
         end,
     },
     {
+        'ThePrimeagen/harpoon',
+        branch = 'harpoon2',
+
+        dependencies = { 'nvim-lua/plenary.nvim' },
+        config = function()
+            local harpoon = require 'harpoon'
+            local map = vim.keymap.set
+            local conf = require('telescope.config').values
+
+            local function toggle_telescope(harpoon_files)
+                local file_paths = {}
+                for _, item in ipairs(harpoon_files.items) do
+                    table.insert(file_paths, item.value)
+                end
+
+                require('telescope.pickers')
+                    .new({}, {
+                        prompt_title = 'Harpoon',
+                        finder = require('telescope.finders').new_table {
+                            results = file_paths,
+                        },
+                        previewer = conf.file_previewer {},
+                        sorter = conf.generic_sorter {},
+                    })
+                    :find()
+            end
+
+            map('n', '<leader>e', function()
+                toggle_telescope(harpoon:list())
+            end, { desc = 'Open harpoon window' })
+        end,
+    },
+    {
         'stevearc/oil.nvim',
-        dependencies = { 'benomahony/oil-git.nvim' }, -- Added from your init.lua
-        cmd = 'Oil',                                  -- Matches your original config
+        dependencies = { 'benomahony/oil-git.nvim' },
+        cmd = 'Oil',
         opts = require 'configs.oil',
         config = function(_, opts)
             ---@diagnostic disable-next-line: different-requires
             require('oil').setup(opts)
         end,
     },
+    { 'nvim-tree/nvim-tree.lua', enabled = false },
     {
-        'sindrets/diffview.nvim',
-        cmd = { 'DiffviewOpen', 'DiffviewClose', 'DiffviewToggleFiles', 'DiffviewFocusFiles' },
+        'chentoast/marks.nvim',
+        event = 'VeryLazy',
+        opts = {},
     },
+    {
+        'christoomey/vim-tmux-navigator',
+        cmd = {
+            'TmuxNavigateLeft',
+            'TmuxNavigateDown',
+            'TmuxNavigateUp',
+            'TmuxNavigateRight',
+            'TmuxNavigatePrevious',
+            'TmuxNavigatorProcessList',
+        },
+    },
+
+    -- ========================================================================== --
+    --                             GIT INTEGRATION                                --
+    --                          Neogit, Fugitive & Diffview                       --
+    -- ========================================================================== --
     {
         'NeoGitOrg/neogit',
         lazy = true,
@@ -293,143 +356,18 @@ return {
         },
     },
     {
+        'sindrets/diffview.nvim',
+        cmd = { 'DiffviewOpen', 'DiffviewClose', 'DiffviewToggleFiles', 'DiffviewFocusFiles' },
+    },
+    {
         'tpope/vim-fugitive',
         cmd = { 'G', 'Git' },
     },
-    {
-        'christoomey/vim-tmux-navigator',
-        cmd = {
-            'TmuxNavigateLeft',
-            'TmuxNavigateDown',
-            'TmuxNavigateUp',
-            'TmuxNavigateRight',
-            'TmuxNavigatePrevious',
-            'TmuxNavigatorProcessList',
-        },
-    },
-    {
-        'ThePrimeagen/harpoon',
-        branch = 'harpoon2',
-        dependencies = { 'nvim-lua/plenary.nvim', 'nvim-telescope/telescope.nvim' },
-        keys = require 'configs.harpoon',
-        config = function()
-            local harpoon = require 'harpoon'
-            harpoon:setup {
-                settings = {
-                    save_on_toggle = true,
-                    sync_on_ui_close = true,
-                },
-            }
-        end,
-    },
-    {
-        'danymat/neogen',
-        dependencies = { 'nvim-treesitter/nvim-treesitter' },
-        config = true, -- Runs require('neogen').setup()
-        keys = { { '<leader>nf', '<cmd>Neogen<cr>', desc = 'Generate Docs' } },
-    },
-    {
-        'nvim-mini/mini.nvim',
-        event = 'VeryLazy',
-        dependencies = {
-            'nvim-treesitter/nvim-treesitter',
-            'nvim-treesitter/nvim-treesitter-textobjects',
-        },
-        version = false,
-        config = function()
-            require 'configs.mini'
-        end,
-    },
-    {
-        'stevearc/overseer.nvim',
-        event = 'VeryLazy',
-        ---@module 'overseer'
-        ---@type overseer.SetupOpts
-        opts = {},
-        config = function(_)
-            require('overseer').setup()
-            require 'configs.overseer-templates'
-        end,
-    },
 
-    -- 1. Main DAP Engine (Loads ONLY when you press a debug key)
-    {
-        'mfussenegger/nvim-dap',
-        event = 'VeryLazy',
-        keys = require('configs.dap').keys,
-        dependencies = {
-            {
-                'igorlfs/nvim-dap-view',
-                opts = {},
-            },
-            'williamboman/mason.nvim',
-            'jay-babu/mason-nvim-dap.nvim',
-        },
-        config = function()
-            require('configs.dap').core()
-        end,
-    },
-
-    -- 2. Python DAP (Loads ONLY on .py files)
-    {
-        'mfussenegger/nvim-dap-python',
-        ft = 'python',
-        dependencies = 'mfussenegger/nvim-dap',
-        config = function()
-            require('configs.dap').python()
-        end,
-    },
-
-    -- 3. Go DAP (Loads ONLY on .go files)
-    {
-        'leoluz/nvim-dap-go',
-        ft = 'go',
-        dependencies = 'mfussenegger/nvim-dap',
-        config = function()
-            require('configs.dap').go()
-        end,
-    },
-
-    -- 4. JS/TS DAP (Loads ONLY on JS/TS files)
-    {
-        'mxsdev/nvim-dap-vscode-js',
-        ft = { 'typescript', 'javascript', 'typescriptreact', 'javascriptreact' },
-        dependencies = 'mfussenegger/nvim-dap',
-        config = function()
-            require('configs.dap').javascript()
-        end,
-    },
-    {
-        'mxsdev/nvim-dap-vscode-js',
-        dependencies = {
-            'mfussenegger/nvim-dap',
-        },
-    },
-    {
-        'nmac427/guess-indent.nvim',
-        event = 'VeryLazy',
-        config = function()
-            require 'configs.guess-indent'
-        end,
-    },
     -- ========================================================================== --
-    --                               USER INTERFACE                               --
-    --          Themes (TokyoNight), Icons, Status Line & Transparency            --
+    --                             UI & DIAGNOSTICS                               --
+    --             Themes, Status Line, Inline Diagnostics & FastAction           --
     -- ========================================================================== --
-    {
-        'folke/todo-comments.nvim',
-        event = { 'BufReadPost', 'BufNewFile' },
-        dependencies = { 'nvim-lua/plenary.nvim' },
-        opts = require 'configs.todo-comments',
-        config = function(_, opts)
-            require('todo-comments').setup(opts)
-        end,
-    },
-    {
-        'folke/trouble.nvim',
-        opts = {}, -- for default options, refer to the configuration section for custom setup.
-        cmd = 'Trouble',
-    },
     {
         'folke/noice.nvim',
         event = 'VeryLazy',
@@ -445,18 +383,101 @@ return {
         end,
     },
     {
+        'folke/trouble.nvim',
+        opts = {},
+        cmd = 'Trouble',
+    },
+    {
         'rachartier/tiny-inline-diagnostic.nvim',
-        lazy = false,
+        event = 'LspAttach',
         priority = 1000,
         opts = require('configs.tiny').opts,
         config = function(_, opts)
             require('tiny-inline-diagnostic').setup(opts)
-            vim.diagnostic.config { virtual_text = false } -- Disable Neovim's default virtual text diagnostics
+            vim.diagnostic.config { virtual_text = false }
         end,
     },
     {
         'Chaitanyabsprip/fastaction.nvim',
         ---@type FastActionConfig
         opts = {},
+    },
+    {
+        'folke/todo-comments.nvim',
+        event = { 'BufReadPost', 'BufNewFile' },
+        dependencies = { 'nvim-lua/plenary.nvim' },
+        opts = require 'configs.todo-comments',
+        config = function(_, opts)
+            require('todo-comments').setup(opts)
+        end,
+    },
+
+    -- ========================================================================== --
+    --                           UTILITIES & WORKFLOW                             --
+    --                   Workflow Enhancements & Helper Tools                     --
+    -- ========================================================================== --
+    {
+        'jeangiraldoo/codedocs.nvim',
+    },
+    { 'wakatime/vim-wakatime', event = 'VeryLazy' },
+    {
+        'numToStr/Comment.nvim',
+        opts = {},
+    },
+    {
+        'folke/which-key.nvim',
+        event = 'VeryLazy',
+        keys = { '<leader>', '<c-w>', '"', '\'', '`', 'c', 'v', 'g' },
+        cmd = 'WhichKey',
+        opts = function()
+            dofile(vim.g.base46_cache .. 'whichkey')
+            return {}
+        end,
+    },
+    {
+        'nmac427/guess-indent.nvim',
+        event = 'VeryLazy',
+        config = function()
+            require 'configs.guess-indent'
+        end,
+    },
+    {
+        'nvim-mini/mini.nvim',
+        event = 'VeryLazy',
+        dependencies = {
+            'nvim-treesitter/nvim-treesitter',
+            'nvim-treesitter/nvim-treesitter-textobjects',
+        },
+        version = false,
+        config = function()
+            require 'configs.mini'
+        end,
+    },
+    {
+        'Civitasv/cmake-tools.nvim',
+        ft = { 'c', 'cpp', 'objc', 'objcpp', 'cmake' },
+        dependencies = {
+            'nvim-lua/plenary.nvim',
+            'stevearc/overseer.nvim',
+        },
+        config = function()
+            local cmake_config = require 'configs.cmake-tools'
+            require('cmake-tools').setup(cmake_config.get_opts())
+        end,
+    },
+    {
+        'stevearc/overseer.nvim',
+        lazy = false,
+        ---@module 'overseer'
+        ---@type overseer.SetupOpts
+        opts = {},
+        config = function(_)
+            require('overseer').setup()
+        end,
+    },
+    {
+        'chrisgrieser/nvim-early-retirement',
+        config = true,
+        event = 'VeryLazy',
     },
 }

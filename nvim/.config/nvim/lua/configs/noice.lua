@@ -1,6 +1,6 @@
 local M = {}
 M.noice_opts = {
-    notify = { enabled = false },
+    notify = { enabled = true },
     views = {
         cmdline_popup = {
             position = {
@@ -40,6 +40,9 @@ M.noice_opts = {
         command_palette = true, -- position the cmdline and popupmenu together
         long_message_to_split = true, -- long messages will be sent to a split
         inc_rename = false, -- enables an input dialog for inc-rename.nvim
+    },
+    cmdline = {
+        command_palette = false,
     },
 }
 
