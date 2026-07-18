@@ -7,6 +7,7 @@ font-family = "CaskaydiaCove Nerd Font"
 
 font-family-bold-italic = "VictorMono NF"
 font-size = 14
+font-thicken = false
 
 gtk-titlebar = false
 window-decoration = false
@@ -16,4 +17,4 @@ cursor-style-blink = false
 shell-integration-features = no-cursor
 
 custom-shader = shaders/cursor_tail.glsl
-gtk-single-instance = false
+gtk-single-instance = true 
