@@ -1,20 +1,5 @@
 require 'nvchad.autocmds'
 
-vim.api.nvim_create_autocmd('FileType', {
-    pattern = { 'help', 'man', 'markdown' },
-    group = vim.api.nvim_create_augroup('OpaqueManHelp', { clear = true }),
-    callback = function()
-        -- 1. Disable pseudo-transparency (for floating windows)
-        vim.opt_local.winblend = 0
-
-        -- 2. Force a background color
-        -- If your theme clears the background, this maps the local 'Normal'
-        -- group to 'NormalFloat' (which usually retains a background color).
-        -- You can also change 'NormalFloat' to 'Pmenu' or 'StatusLine' if preferred.aute
-        vim.opt_local.winhighlight = 'Normal:NormalFloat'
-    end,
-})
-
 -- lua/init.lua
 
 vim.api.nvim_create_autocmd({ 'RecordingEnter', 'RecordingLeave' }, {
@@ -50,4 +35,10 @@ vim.api.nvim_create_autocmd('InsertLeave', {
 })
 
 vim.cmd.cnoreabbrev 'OS OverseerShell'
-vim.cmd [[autocmd FileType * setlocal formatoptions-=c formatoptions-=r formatoptions-=o]]
+-- Only apply to specific filetypes or your own code files
+vim.api.nvim_create_autocmd('FileType', {
+    pattern = { 'c', 'cpp', 'rust', 'go', 'python', 'lua', 'javascript', 'typescript' },
+    callback = function()
+        vim.opt_local.formatoptions:remove { 'c', 'r', 'o' }
+    end,
+})

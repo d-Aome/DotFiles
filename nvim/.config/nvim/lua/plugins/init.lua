@@ -165,6 +165,17 @@ return {
             require 'configs.lint'
         end,
     },
+    {
+        -- snippet plugin
+        'L3MON4D3/LuaSnip',
+        build = 'make install_jsregexp',
+        dependencies = { 'rafamadriz/friendly-snippets', enabled = false },
+        opts = { history = true, updateevents = 'TextChanged,TextChangedI', enable_autosnippets = false },
+        config = function(_, opts)
+            require('luasnip').config.set_config(opts)
+            require 'nvchad.configs.luasnip'
+        end,
+    },
 
     -- ========================================================================== --
     --                           DEBUGGING & TESTING                              --

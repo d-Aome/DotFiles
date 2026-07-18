@@ -20,7 +20,7 @@ return {
         },
         list = { selection = { preselect = true, auto_insert = false } },
         documentation = {
-            auto_show = true,
+            auto_show = false,
             auto_show_delay_ms = 500,
             window = {
                 border = 'double',
@@ -35,7 +35,7 @@ return {
     },
     fuzzy = {
         frecency = {
-            enabled = true,
+            enabled = false,
             path = vim.fn.stdpath 'state' .. '/blink/cmp/frecency.dat',
         },
         implementation = 'rust',
@@ -104,6 +104,7 @@ return {
             snippets = {
                 min_keyword_length = 2,
                 score_offset = 2,
+                max_items = 10,
             },
             lsp = {
                 min_keyword_length = 0,

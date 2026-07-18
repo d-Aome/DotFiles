@@ -24,7 +24,7 @@ M.base46 = {
 }
 
 M.colorify = {
-    enabled = true,
+    enabled = false,
     mode = 'virtual',
 }
 

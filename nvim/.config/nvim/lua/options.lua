@@ -5,7 +5,6 @@ local opt = vim.opt
 opt.foldmethod = 'manual'
 opt.foldenable = false
 opt.termguicolors = true
-
 -- Set to true if you have a Nerd Font installed and selected in the terminal
 g.have_nerd_font = true
 o.laststatus = 3
