@@ -4,7 +4,6 @@ M.opts = {
     ensure_installed = {
         -- Base & Shell
         'bash',
-        'fish',
         'make',
         'cmake',
         'toml',
@@ -41,10 +40,8 @@ M.opts = {
 
         -- others
         'python',
-        'bash',
         'regex',
         'java',
-        'javadoc',
     },
     auto_install = true,
     highlight = {

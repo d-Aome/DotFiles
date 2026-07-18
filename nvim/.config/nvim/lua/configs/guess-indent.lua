@@ -1,7 +1,7 @@
 require('guess-indent').setup {
-    auto_cmd = true,               -- Run automatically when opening a file
+    auto_cmd = true, -- Run automatically when opening a file
     override_editorconfig = false, -- If you have .editorconfig, use that instead
-    filetype_exclude = {           -- Don't run on these filetypes
+    filetype_exclude = { -- Don't run on these filetypes
         'netrw',
         'tutor',
     },
@@ -14,7 +14,7 @@ require('guess-indent').setup {
     on_tab_options = { -- A table of vim options when tabs are detected
         ['expandtab'] = true,
     },
-    on_space_options = {          -- A table of vim options when spaces are detected
+    on_space_options = { -- A table of vim options when spaces are detected
         ['expandtab'] = true,
         ['tabstop'] = 'detected', -- If the option value is 'detected', The value is set to the automatically detected indent size.
         ['softtabstop'] = 'detected',

@@ -1,4 +1,5 @@
 return {
+    { 'stevearc/profile.nvim' },
     -- ========================================================================== --
     --                              LSP & LANGUAGES                               --
     --          Servers, Autocompletion, and Language-Specific Plugins            --
@@ -324,7 +325,11 @@ return {
     {
         'chentoast/marks.nvim',
         event = 'VeryLazy',
-        opts = {},
+        opts = {
+            builtin_marks = { '.', '<', '>' },
+            refresh_interval = 250, -- Force it to safely debounce updates (in ms)
+            sign_priority = { lower = 10, upper = 15, builtin = 8, bookmark = 20 },
+        },
     },
     {
         'christoomey/vim-tmux-navigator',
@@ -417,7 +422,33 @@ return {
     --                   Workflow Enhancements & Helper Tools                     --
     -- ========================================================================== --
     {
+        'lukas-reineke/indent-blankline.nvim',
+        event = 'User FilePost',
+        opts = {
+            indent = { char = '│', highlight = 'IblChar' },
+            scope = {
+                char = '│',
+                show_start = false,
+                show_end = false,
+                highlight = 'IblScopeChar',
+            },
+        },
+        config = function(_, opts)
+            dofile(vim.g.base46_cache .. 'blankline')
+
+            local hooks = require 'ibl.hooks'
+            hooks.register(hooks.type.WHITESPACE, hooks.builtin.hide_first_space_indent_level)
+            require('ibl').setup(opts)
+
+            dofile(vim.g.base46_cache .. 'blankline')
+        end,
+    },
+    {
         'jeangiraldoo/codedocs.nvim',
+        lazy = false,
+        config = function()
+            require('codedocs').setup {}
+        end,
     },
     { 'wakatime/vim-wakatime', event = 'VeryLazy' },
     {

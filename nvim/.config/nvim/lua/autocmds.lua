@@ -24,5 +24,30 @@ vim.api.nvim_create_autocmd({ 'RecordingEnter', 'RecordingLeave' }, {
     end,
 })
 
+local ibl_group = vim.api.nvim_create_augroup('IBLInsertBlock', { clear = true })
+
+vim.api.nvim_create_autocmd('InsertEnter', {
+    group = ibl_group,
+    callback = function()
+        -- Only run if the buffer has a filetype and isn't a special buftype
+        local ft = vim.bo.filetype
+        local bt = vim.bo.buftype
+        if ft ~= '' and bt == '' then
+            pcall(vim.cmd, 'IBLDisable')
+        end
+    end,
+})
+
+vim.api.nvim_create_autocmd('InsertLeave', {
+    group = ibl_group,
+    callback = function()
+        local ft = vim.bo.filetype
+        local bt = vim.bo.buftype
+        if ft ~= '' and bt == '' then
+            pcall(vim.cmd, 'IBLEnable')
+        end
+    end,
+})
+
 vim.cmd.cnoreabbrev 'OS OverseerShell'
 vim.cmd [[autocmd FileType * setlocal formatoptions-=c formatoptions-=r formatoptions-=o]]

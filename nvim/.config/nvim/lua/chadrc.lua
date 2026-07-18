@@ -4,15 +4,6 @@ local M = {}
 M.base46 = {
     theme = 'horizon',
     transparency = false,
-    hl_add = {
-        LazyGitFloat = { bg = 'black' },
-        LazyGitBorder = { bg = 'None' },
-        PrettyHoverBorder = {
-            fg = '#56b6c2',
-            bg = '#1e222a',
-        },
-    },
-
     hl_override = {
         Comment = { italic = true },
         ['@comment'] = { italic = true },

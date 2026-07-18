@@ -4,6 +4,8 @@ local opt = vim.opt
 
 opt.foldmethod = 'manual'
 opt.foldenable = false
+opt.termguicolors = true
+
 -- Set to true if you have a Nerd Font installed and selected in the terminal
 g.have_nerd_font = true
 o.laststatus = 3
@@ -22,7 +24,7 @@ o.mouse = 'a'
 
 -- Don't show the mode, since it's already in the status line
 o.showmode = false
-
+o.showcmd = false
 -- Sync clipboard between OS and Neovim.
 --  Schedule the setting after `UiEnter` because it can increase startup-time.
 --  Remove this option if you want your OS clipboard to remain independent.

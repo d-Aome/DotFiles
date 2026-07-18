@@ -11,21 +11,23 @@ return {
         preset = 'luasnip',
     },
     appearance = { nerd_font_variant = 'mono' },
-
     completion = {
+        trigger = {
+            show_on_trigger_character = false,
+        },
         keyword = {
             range = 'prefix',
         },
         list = { selection = { preselect = true, auto_insert = false } },
         documentation = {
             auto_show = true,
-            auto_show_delay_ms = 200,
+            auto_show_delay_ms = 500,
             window = {
                 border = 'double',
                 max_width = 80,
             },
         },
-        ghost_text = { enabled = true },
+        ghost_text = { enabled = false },
         accept = {
             auto_brackets = { enabled = true },
         },
@@ -39,10 +41,9 @@ return {
         implementation = 'rust',
         sorts = {
             'exact',
+            'score',
             'sort_text',
             'label',
-            'score',
-            'kind',
         },
     },
     keymap = {

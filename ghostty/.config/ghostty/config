@@ -6,7 +6,7 @@ background-opacity = 0.9
 font-family = "CaskaydiaCove Nerd Font"
 
 font-family-bold-italic = "VictorMono NF"
-font-size = 14
+font-size = 16
 font-thicken = false
 
 gtk-titlebar = false

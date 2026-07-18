@@ -19,7 +19,6 @@ end
 vim.opt.rtp:prepend(lazypath)
 
 local lazy_config = require 'configs.lazy'
-
 -- load plugins
 require('lazy').setup({
     {
@@ -42,6 +41,5 @@ require 'autocmds'
 vim.schedule(function()
     require 'mappings'
 end)
-
 -- #vim: et:ts=4:sw=4
 -- load theme
