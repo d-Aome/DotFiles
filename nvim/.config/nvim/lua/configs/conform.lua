@@ -1,41 +1,41 @@
 local prettier_filetypes = {
-    'javascript',
-    'json',
-    'javascriptreact',
-    'typescript',
-    'typescriptreact',
-    'yaml',
-    'markdown',
-    'vue',
-    'css',
-    'html',
-    'jsonc',
-    'graphql',
+  'javascript',
+  'json',
+  'javascriptreact',
+  'typescript',
+  'typescriptreact',
+  'yaml',
+  'markdown',
+  'vue',
+  'css',
+  'html',
+  'jsonc',
+  'graphql',
 }
 
--- Dynamically build the formatters_by_ft table
-local prettier_ft = {}
+-- Build the formatters_by_ft table cleanly
+local formatters_by_ft_table = {
+  lua = { 'stylua' },
+  python = { 'ruff_format' },
+  c_cpp = { 'clang-format' },
+  c = { 'clang-format' },
+  cpp = { 'clang-format' },
+  go = { 'goimports', 'gofumpt', 'golines' },
+  sh = { 'shfmt' },
+}
+
+-- Safely merge the prettier filetypes into formatters_by_ft
 for _, ft in ipairs(prettier_filetypes) do
-    prettier_ft[ft] = { 'prettier' }
+  formatters_by_ft_table[ft] = { 'prettier' }
 end
 
 local options = {
-    formatters_by_ft = {
-        lua = { 'stylua' },
-        python = { 'ruff_format' },
-        c_cpp = { 'clang-format' },
-        c = { 'clang_format' },
-        cpp = { 'clang_format' },
-        go = { 'goimports', 'gofumpt', 'golines' },
-        sh = { 'shfmt' },
-        prettier_ft,
-    },
-
-    formatters = {
-        ['clang-format'] = {
-            prepend_args = {
-                '--style={ IndentWidth: 4, \
-                TabWidth: 4, \
+  formatters_by_ft = formatters_by_ft_table,
+  formatters = {
+    ['clang-format'] = {
+      prepend_args = {
+        '--style={ \
+                IndentWidth: 4, \
                 UseTab: Never, \
                 ColumnLimit: 120, \
                 AccessModifierOffset: 0,\
@@ -50,39 +50,33 @@ local options = {
                 DerivePointerAlignment: false,\
                 AllowShortFunctionsOnASingleLine: None,\
                 PointerAlignment: Left }',
-            },
-        },
-        ['stylua'] = {
-            prepend_args = {
-                '--column-width',
-                '120',
-                '--line-endings',
-                'Unix',
-                '--indent-type',
-                'Spaces',
-                '--indent-width',
-                '4',
-                '--quote-style',
-                'ForceSingle',
-            },
-        },
-        ['prettier'] = {
-            prepend_args = {
-                '--single-qoutes',
-                '--jsx-single-qoute',
-                '--trailing-comma',
-                'all',
-            },
-        },
-        ['golines'] = {
-            prepend_args = { '--max-len=100' },
-        },
+      },
     },
+    ['stylua'] = {
+      prepend_args = {
+        '--line-endings',
+        'Unix',
+        '--quote-style',
+        'ForceSingle',
+      },
+    },
+    ['prettier'] = {
+      prepend_args = {
+        '--single-qoute',
+        '--jsx-single-qoute',
+        '--trailing-comma',
+        'all',
+      },
+    },
+    ['golines'] = {
+      prepend_args = { '--max-len=100' },
+    },
+  },
 
-    format_on_save = {
-        timeout_ms = 500,
-        lsp_fallback = true,
-    },
+  format_on_save = {
+    timeout_ms = 500,
+    lsp_fallback = false,
+  },
 }
 
 require('conform').setup(options)

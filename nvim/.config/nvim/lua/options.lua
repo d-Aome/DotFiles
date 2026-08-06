@@ -7,7 +7,6 @@ opt.foldenable = false
 opt.termguicolors = true
 -- Set to true if you have a Nerd Font installed and selected in the terminal
 g.have_nerd_font = true
-o.laststatus = 3
 -- [[ Setting options ]]
 -- See `:help vim.o`
 -- NOTE: You can change these options as you wish!
@@ -24,12 +23,13 @@ o.mouse = 'a'
 -- Don't show the mode, since it's already in the status line
 o.showmode = false
 o.showcmd = false
+
 -- Sync clipboard between OS and Neovim.
 --  Schedule the setting after `UiEnter` because it can increase startup-time.
 --  Remove this option if you want your OS clipboard to remain independent.
 --  See `:help 'clipboard'`
 vim.schedule(function()
-    o.clipboard = 'unnamedplus'
+  o.clipboard = 'unnamedplus'
 end)
 
 -- Enable break indent
@@ -47,7 +47,7 @@ o.signcolumn = 'yes'
 o.updatetime = 250
 
 -- Decrease mapped sequence wait time
-o.timeoutlen = 300
+o.timeoutlen = 500
 
 -- Configure how new splits should be opened
 o.splitright = true
@@ -70,18 +70,15 @@ o.inccommand = 'split'
 o.cursorline = true
 -- Minimal number of screen lines to keep above and below the cursor.
 o.scrolloff = 10
-
 -- if performing an operation that would fail due to unsaved changes in the buffer (like `:q`),
 -- instead raise a dialog asking if you wish to save the current file(s)
 -- See `:help 'confirm'`
 o.confirm = true
+o.softtabstop = 4
+o.tabstop = 4
+o.shiftwidth = 4
+o.expandtab = true
 
-opt.tabstop = 4
-opt.shiftwidth = 4
-opt.softtabstop = 4
-opt.expandtab = true
-
-opt.conceallevel = 2
 local is_windows = vim.fn.has 'win32' ~= 0
 local sep = is_windows and '\\' or '/'
 local delim = is_windows and ';' or ':'
