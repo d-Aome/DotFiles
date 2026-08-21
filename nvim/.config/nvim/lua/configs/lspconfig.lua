@@ -1,6 +1,5 @@
 local on_attach = require('nvchad.configs.lspconfig').on_attach
 local on_init = function(_, _bufnr) end
-local _on_init = require('nvchad.configs.lspconfig').on_init
 local capabilities = require('nvchad.configs.lspconfig').capabilities
 
 -- local lspconfig = require("lspconfig") -- pre nvim 0.11
@@ -25,10 +24,6 @@ capabilities.textDocument.completion.completionItem = {
     },
   },
 }
-
--- for ts_ls and volar
-local vue_language_server_path = vim.fn.stdpath 'data'
-  .. '/mason/packages/vue-language-server/node_modules/@vue/language-server'
 
 -- list of all servers configured.
 lspconfig.servers = {
@@ -78,6 +73,10 @@ vim.lsp.config('clangd', { -- nvim 0.11
     client.server_capabilities.documentRangeFormattingProvider = false
     on_attach(client, bufnr)
   end,
+  cmd = {
+    'clangd',
+    '--fallback-style=-std=c23',
+  },
   on_init = on_init,
   capabilities = capabilities,
 })

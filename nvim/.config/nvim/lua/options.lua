@@ -11,7 +11,7 @@ g.have_nerd_font = true
 -- See `:help vim.o`
 -- NOTE: You can change these options as you wish!
 --  For more options, you can see `:help option-list`
-
+o.laststatus = 3
 -- Make line numbers default vim.o.number = true
 -- You can also add relative line numbers, to help with jumping.
 --  Experiment for yourself to see if you like it!
@@ -79,6 +79,7 @@ o.tabstop = 4
 o.shiftwidth = 4
 o.expandtab = true
 
+opt.guicursor = 'n-v-c:block-blinkwait700-blinkoff400-blinkon250,i-ci-ve:ver25,r-cr:hor20,o:hor50'
 local is_windows = vim.fn.has 'win32' ~= 0
 local sep = is_windows and '\\' or '/'
 local delim = is_windows and ';' or ':'

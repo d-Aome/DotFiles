@@ -1,5 +1,4 @@
 return {
-  { 'stevearc/profile.nvim' },
   -- ========================================================================== --
   --                              LSP & LANGUAGES                               --
   --          Servers, Autocompletion, and Language-Specific Plugins            --
@@ -104,9 +103,7 @@ return {
   {
     'nvim-java/nvim-java',
     ft = 'java',
-    dependencies = {
-      'JavaRunner/spring-boot.nvim', -- Add this missing dependency
-    },
+    dependencies = {},
     config = function()
       require('java').setup()
       vim.lsp.enable 'jdtls'
@@ -201,7 +198,6 @@ return {
     opts = { history = true, updateevents = 'TextChanged,TextChangedI', enable_autosnippets = false },
     config = function(_, opts)
       require('luasnip').config.set_config(opts)
-      require 'nvchad.configs.luasnip'
     end,
   },
 
@@ -332,14 +328,15 @@ return {
   },
   {
     'nvim-telescope/telescope.nvim',
-    event = 'VeryLazy',
     cmd = 'Telescope',
     dependencies = {
       'nvim-treesitter/nvim-treesitter',
       { 'nvim-telescope/telescope-fzf-native.nvim', build = 'make' },
     },
+    ---@diagnostic disable-next-line: different-requires
     keys = require('configs.telescope').keys,
     opts = function()
+      ---@diagnostic disable-next-line: different-requires
       return require('configs.telescope').opts
     end,
     config = function(_, opts)
@@ -594,6 +591,7 @@ return {
     },
     config = function()
       local cmake_config = require 'configs.cmake-tools'
+      ---@diagnostic disable-next-line: different-requires
       require('cmake-tools').setup(cmake_config.get_opts())
     end,
   },
