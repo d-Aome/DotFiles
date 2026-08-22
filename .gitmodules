@@ -1,0 +1,3 @@
+[submodule "DotFiles-nvim"]
+	path = DotFiles-nvim
+	url = https://github.com/d-Aome/DotFiles-nvim.git
