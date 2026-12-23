@@ -1,3 +1,6 @@
 /tmux/.config/.tmux/plugins/**
 
 /notes.md
+
+# zsh completion cache
+.zcompdump*

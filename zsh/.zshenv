@@ -1,11 +1,6 @@
-#!/usr/bin/env zsh
-
-XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
+# Read by every zsh, including scripts, so keep it minimal.
+# Interactive settings go in $ZDOTDIR/.zshrc.d/.
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 export ZDOTDIR="${ZDOTDIR:-$XDG_CONFIG_HOME/zsh}"
 
-if ! source $ZDOTDIR/.zshenv; then
-    echo "FATAL Error: Could not source $ZDOTDIR/.zshenv"
-    return 1
-fi
-
-if [ -e /home/david/.nix-profile/etc/profile.d/nix.sh ]; then . /home/david/.nix-profile/etc/profile.d/nix.sh; fi # added by Nix installer
+if [ -e "$HOME/.nix-profile/etc/profile.d/nix.sh" ]; then . "$HOME/.nix-profile/etc/profile.d/nix.sh"; fi # added by Nix installer
