@@ -2,18 +2,18 @@
 # on Ghostty's website, at https://ghostty.org/docs/config.
 #
 
-background-opacity = 0.9
+background-opacity = 0.95
 font-family = "CaskaydiaCove Nerd Font"
 
 font-family-bold-italic = "VictorMono NF"
-font-size = 15
+font-size = 14
 font-thicken = false
 
 gtk-titlebar = false
 window-decoration = false
 
 cursor-style = block
-cursor-style-blink = false
+cursor-style-blink = true 
 shell-integration-features = no-cursor
 
 custom-shader = shaders/cursor_tail.glsl

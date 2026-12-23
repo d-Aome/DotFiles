@@ -1,4 +1,3 @@
-
 # 2. Zinit Setup
 ZINIT_HOME="${XDG_DATA_HOME:-${HOME}/.local/share}/zinit/zinit.git"
 if [ ! -d "$ZINIT_HOME" ]; then
@@ -24,9 +23,10 @@ zinit wait'1' lucid for \
      OMZP::kubectx \
      OMZP::command-not-found
 
+fpath=(~/zsh/.zfunc $fpath)
 # 5. Completion Initialization
 autoload -Uz compinit && compinit
-source ~/somewhere/fzf-tab.plugin.zsh
+source ~/fzf-tab/fzf-tab.plugin.zsh
 zinit cdreplay -q
 
 # 6. Load fzf-tab (MUST be after compinit)
@@ -37,7 +37,7 @@ bindkey -e
 bindkey '^p' history-search-backward
 bindkey '^n' history-search-forward
 bindkey '^[w' kill-region
-
+bindkey '^@' autosuggest-accept
 # Environment & Paths
 export EDITOR='nvim'
 export VISUAL='nvim'
@@ -62,7 +62,7 @@ setopt hist_find_no_dups
 # 9. Completion Styling
 zstyle ':completion:*' matcher-list 'm:{a-z}={A-Za-z}'
 zstyle ':completion:*' list-colors ${(s.:.)LS_COLORS}
-zstyle ':completion:*' menu no
+zstyle ':completion:*' menu show
 zstyle ':fzf-tab:complete:cd:*' fzf-preview 'ls --color $realpath'
 zstyle ':fzf-tab:complete:__zoxide_z:*' fzf-preview 'ls --color $realpath'
 
@@ -72,9 +72,14 @@ alias vim='nvim'
 alias c='clear'
 
 # 11. Shell Integrations
-eval "$(tmuxifier init -)"
-eval "$(fzf --zsh)"
-eval "$(zoxide init --cmd cd zsh)"
+command -v tmuxifier >/dev/null && eval "$(tmuxifier init -)"
+command -v fzf >/dev/null && eval "$(fzf --zsh)"
+if [ -n "$CONTAINER_ID" ]; then
+    eval "$(zoxide init zsh)"
+else 
+    eval "$(zoxide init --cmd cd zsh)"
+fi 
+
 
 
 export NVM_DIR="$HOME/.nvm"
@@ -93,5 +98,28 @@ npx() { unset -f nvm node npm npx; load_nvm; npx "$@" }
 export VCPKG_ROOT=$HOME/vcpkg
 export PATH="$VCPKG_ROOT:$PATH"
 
+
+if [[ -z "$TMUX" && $- == *i* ]]; then
+    fastfetch
+fi 
+alias protontricks='flatpak run com.github.Matoking.protontricks'
+alias protontricks-launch='flatpak run --command=protontricks-launch com.github.Matoking.protontricks'
+
+# ROS 2 Humble — only inside the ros2 distrobox
+if [[ "$CONTAINER_ID" == "ros2" && -f /opt/ros/humble/setup.zsh ]]; then
+  export LANG=en_US.UTF-8
+  source /opt/ros/humble/setup.zsh
+
+  # your workspace overlay (must come after the base ROS source)
+  ROS_WS=~/ros2_ws
+  [[ -f $ROS_WS/install/setup.zsh ]] && source $ROS_WS/install/setup.zsh
+
+  # tab completion for ros2 / colcon in zsh
+  autoload -U bashcompinit && bashcompinit
+  eval "$(register-python-argcomplete3 ros2)"
+  eval "$(register-python-argcomplete3 colcon)"
+fi
+export PATH="${KREW_ROOT:-$HOME/.krew}/bin:$PATH"
 # 12. Starship Prompt Initialization (Keep at the very bottom)
+eval "$(direnv hook zsh)"
 eval "$(starship init zsh)"
