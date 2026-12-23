@@ -1,5 +1,5 @@
 # Read by every zsh, including scripts, so keep it minimal.
-# Interactive settings go in $ZDOTDIR/rc.d/.
+# Interactive settings go in $ZDOTDIR/.zshrc.d/.
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 export ZDOTDIR="${ZDOTDIR:-$XDG_CONFIG_HOME/zsh}"
 
