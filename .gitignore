@@ -3,4 +3,4 @@
 /notes.md
 
 # zsh completion cache
-.zcompdump*
+**/.zcompdump*
