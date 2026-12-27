@@ -1,12 +1,15 @@
+package.path = package.path .. ';./?.lua;./?/init.lua'
+
 local terminal = require('constants').terminal
 local fileManager = require('constants').fileManager
 local menu = require('constants').menu
 local mainMod = require('constants').mainMod -- Sets "Windows" key as main modifier
+local smw = require('plugins.split-monitor-workspaces')
 
 hl.bind(mainMod .. ' + Q', hl.dsp.window.close())
-hl.bind('CTRL + DELETE', hl.dsp.exec_cmd([[$HOME/DotFiles/rofi/.config/rofi/scripts/powermenu_t3]]))
+
 -- Example binds, see https://wiki.hypr.land/configuring/core/binds/ for more
-hl.bind(mainMod .. ' + B', hl.dsp.exec_cmd('flatpak run app.zen_browser.zen'))
+hl.bind(mainMod .. ' + B', hl.dsp.exec_cmd('zen-browser'))
 hl.bind(mainMod .. ' + T', hl.dsp.exec_cmd(terminal))
 -- closeWindowBind:set_enabled(false)
 hl.bind(
@@ -16,16 +19,7 @@ hl.bind(
 hl.bind(mainMod .. ' + E', hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. ' + V', hl.dsp.window.float({ action = 'toggle' }))
 hl.bind(mainMod .. ' + A', hl.dsp.exec_cmd(menu .. ' -show drun'))
-hl.bind(
-	mainMod .. ' + P',
-	hl.dsp.exec_cmd('grim - | satty -f - --copy-command wl-copy -o "~/Pictures/Screenshots/%Y%m%d_%H%M%S.png')
-)
-hl.bind(
-	mainMod .. ' + SHIFT  + P',
-	hl.dsp.exec_cmd(
-		[[sh -c 'GEOM=$(slurp) && grim -g "$GEOM" -t ppm - | satty -f - --copy-command wl-copy -o ~/Pictures/Screenshots/satty-%Y%m%d-%H:%M:%S.png']]
-	)
-)
+hl.bind(mainMod .. ' + P', hl.dsp.window.pseudo())
 hl.bind(mainMod .. ' + J', hl.dsp.layout('togglesplit')) -- dwindle only
 
 -- Move focus with mainMod + arrow keys
@@ -38,9 +32,8 @@ hl.bind(mainMod .. ' + j', hl.dsp.focus({ direction = 'down' }))
 -- Move active window to a worirekspace with mainMod + SHIFT + [0-9]
 for i = 1, 10 do
 	local key = i % 10 -- 10 maps to key 0
-	hl.bind(mainMod .. ' + ' .. key, hl.dsp.focus({ workspace = i }))
-	hl.bind(mainMod .. ' + SHIFT +' .. key, hl.dsp.focus({ workspace = i }))
-	hl.bind(mainMod .. ' + ALT + ' .. key, hl.dsp.window.move({ follow = false, workspace = i }))
+	hl.bind(mainMod .. ' + ' .. key, smw.workspace(key))
+	hl.bind(mainMod .. ' + ALT + ' .. key, smw.move_to_workspace_silent(key))
 end
 
 -- Example special workspace (scratchpad)

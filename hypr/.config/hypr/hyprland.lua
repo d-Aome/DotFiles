@@ -78,8 +78,7 @@ end
 ------------------
 ---- MONITORS ----
 ------------------
-local hyprmoncfg_file = (os.getenv('XDG_CONFIG_HOME') or (os.getenv('HOME') .. '/Dotfiles'))
-	.. '/hypr/.config/hypr/hyprmoncfg-monitors.lua'
+local hyprmoncfg_file = (os.getenv('HOME') .. '/Dotfiles') .. '/hypr/.config/hypr/hyprmoncfg-monitors.lua'
 local f = io.open(hyprmoncfg_file, 'r')
 if f then
 	f:close()

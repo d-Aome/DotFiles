@@ -1,3 +1,6 @@
 [submodule "DotFiles-nvim"]
 	path = DotFiles-nvim
 	url = git@github.com:d-Aome/DotFiles-nvim.git
+[submodule "hypr/.config/hypr/plugins/split-monitor-workspaces"]
+	path = hypr/.config/hypr/plugins/split-monitor-workspaces
+	url = git@github.com:zjeffer/split-monitor-workspaces.git
