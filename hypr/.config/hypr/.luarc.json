@@ -1,0 +1,12 @@
+{
+  "$schema": "https://githubusercontent.com",
+  "runtime": {
+    "version": "LuaJIT"
+  },
+  "diagnostics": {
+    "globals": ["hl"]
+  },
+  "workspace": {
+    "library": ["/usr/share/hypr/stubs"]
+  }
+}
